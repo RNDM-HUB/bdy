@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy Birthday!</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="decor-layer"></div>
+
+<audio id="bg-music" src="kambing.mp3" loop></audio>
+<audio id="gift-sound" src="gift-sound.mp3"></audio>
+<audio id="blow-sound" src="blow.mp3"></audio>
+
+<div id="gift-screen">
+  <div id="gift">🎁</div>
+  <button id="open-btn">Tap to Open</button>
+</div>
+
+<div id="party">
+  <h1>Happy Birthday, Jerome! 🎉</h1>
+
+  <div id="stage">
+    <div id="main-frame">
+      <img src="j.png" alt="">
+    </div>
+
+    <div id="orbit">
+      <div class="ring"></div>
+      <div class="spark s1">✨</div>
+      <div class="spark s2">✨</div>
+      <div class="spark s3">💖</div>
+      <div class="spark s4">💖</div>
+
+      <div class="small c1" style="--a:0deg"><div class="frame"><img src="1.jfif" alt=""></div></div>
+      <div class="small c2" style="--a:60deg"><div class="frame"><img src="2.jfif" alt=""></div></div>
+      <div class="small c3" style="--a:120deg"><div class="frame"><img src="3.jfif" alt=""></div></div>
+      <div class="small c1" style="--a:180deg"><div class="frame"><img src="4.jfif" alt=""></div></div>
+      <div class="small c2" style="--a:240deg"><div class="frame"><img src="5.jfif" alt=""></div></div>
+      <div class="small c3" style="--a:300deg"><div class="frame"><img src="6.jfif" alt=""></div></div>
+    </div>
+  </div>
+
+  <div id="cake-area">
+    <div id="flame">🔥</div>
+    <div id="cake">🎂</div>
+    <button id="blow-btn">Blow Candle</button>
+  </div>
+</div>
+
+<script>
+const decorLayer=document.getElementById('decor-layer');
+const gift=document.getElementById('gift');
+const giftScreen=document.getElementById('gift-screen');
+const openBtn=document.getElementById('open-btn');
+const party=document.getElementById('party');
+const flame=document.getElementById('flame');
+const blowBtn=document.getElementById('blow-btn');
+const bg=document.getElementById('bg-music');
+const giftSound=document.getElementById('gift-sound');
+const blowSound=document.getElementById('blow-sound');
+const colors=['#ff4f9a','#ffd23f','#3fc1ff','#7cff6b','#b77cff','#ff8a3f'];
+const emojis=['🎈','🎉','🎊','🎁','⭐','🎀'];
+let blowTimer;
+
+for(let i=0;i<16;i++){
+  const d=document.createElement('span');
+  d.className='decor';
+  d.textContent=emojis[i%emojis.length];
+  d.style.left=`${Math.random()*100}vw`;
+  d.style.fontSize=`${20+Math.random()*28}px`;
+  d.style.animationDuration=`${8+Math.random()*10}s`;
+  d.style.animationDelay=`${-Math.random()*12}s`;
+  decorLayer.appendChild(d);
+}
+
+function burst(x,y,n,a1,a2,dmin,dmax){
+  for(let i=0;i<n;i++){
+    const b=document.createElement('div');
+    const a=a1+Math.random()*(a2-a1);
+    const dist=dmin+Math.random()*(dmax-dmin);
+    b.className='bit';
+    b.style.left=`${x}px`;
+    b.style.top=`${y}px`;
+    b.style.background=colors[Math.floor(Math.random()*colors.length)];
+    b.style.setProperty('--dx',`${Math.cos(a)*dist}px`);
+    b.style.setProperty('--dy',`${Math.sin(a)*dist}px`);
+    document.body.appendChild(b);
+    setTimeout(()=>b.remove(),1200);
+  }
+}
+
+function popper(){
+  const w=window.innerWidth;
+  const h=window.innerHeight;
+  burst(0,h,35,-Math.PI*.45,-Math.PI*.05,250,550);
+  burst(w,h,35,-Math.PI*.95,-Math.PI*.55,250,550);
+  for(let i=0;i<60;i++){
+    const f=document.createElement('div');
+    f.className='fall';
+    f.style.left=`${Math.random()*100}vw`;
+    f.style.background=colors[Math.floor(Math.random()*colors.length)];
+    f.style.animationDuration=`${2+Math.random()*2}s`;
+    f.style.animationDelay=`${Math.random()}s`;
+    document.body.appendChild(f);
+    setTimeout(()=>f.remove(),5200);
+  }
+}
+
+openBtn.addEventListener('click',()=>{
+  openBtn.disabled=true;
+  bg.play().catch(()=>{});
+  giftSound.play().catch(()=>{});
+  gift.classList.add('shake');
+  setTimeout(()=>{
+    const r=gift.getBoundingClientRect();
+    gift.classList.remove('shake');
+    gift.classList.add('boom');
+    burst(r.left+r.width/2,r.top+r.height/2,45,0,Math.PI*2,150,380);
+  },750);
+  setTimeout(()=>{
+    giftScreen.style.display='none';
+    party.classList.add('show');
+  },1300);
+});
+
+function resume(){
+  bg.play().catch(()=>{});
+}
+
+function finishBlow(){
+  clearTimeout(blowTimer);
+  blowSound.pause();
+  resume();
+}
+
+blowSound.addEventListener('ended',finishBlow);
+
+blowBtn.addEventListener('click',()=>{
+  blowBtn.disabled=true;
+  blowBtn.textContent='Happy Birthday! 🎉';
+  flame.classList.add('out');
+  bg.pause();
+  blowSound.currentTime=0;
+  blowSound.loop=true;
+  blowSound.play().catch(finishBlow);
+  blowTimer=setTimeout(finishBlow,20000);
+  popper();
+});
+</script>
+</body>
+</html>
